@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Ticket System</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        background: #eef2f7;
+        color: #172033;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 15px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.08);
+    }
+
+    h1, h2, h3 {
+        margin-top: 0;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccd3df;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+    .full {
+        grid-column: 1 / -1;
+    }
+
+    button {
+        border: none;
+        border-radius: 8px;
+        padding: 13px 20px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .btn-book {
+        background: #1264e8;
+        color: white;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .btn-print {
+        background: #111827;
+        color: white;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .ticket {
+        display: none;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        border: 1px solid #d7dce5;
+    }
+
+    .ticket-header {
+        background: #0d47a1;
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .airline {
+        font-size: 23px;
+        font-weight: bold;
+    }
+
+    .ticket-type {
+        font-size: 13px;
+        text-align: right;
+    }
+
+    .ticket-body {
+        padding: 25px;
+    }
+
+    .route {
+        display: grid;
+        grid-template-columns: 1fr 80px 1fr;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .airport {
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .city {
+        color: #687386;
+        margin-top: 5px;
+    }
+
+    .line {
+        height: 1px;
+        background: #bfc7d4;
+        position: relative;
+    }
+
+    .plane {
+        position: absolute;
+        left: 50%;
+        top: -12px;
+        transform: translateX(-50%);
+        background: white;
+        padding: 3px 8px;
+        font-size: 20px;
+    }
+
+    .details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px dashed #cbd2dc;
+        border-bottom: 1px dashed #cbd2dc;
+        padding: 18px 0;
+        gap: 15px;
+    }
+
+    .detail-label {
+        color: #758096;
+        font-size: 12px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        font-weight: bold;
+        font-size: 15px;
+        word-break: break-word;
+    }
+
+    .passenger {
+        margin-top: 22px;
+    }
+
+    .passenger-box {
+        background: #f5f7fa;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .booking {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .pnr {
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .barcode {
+        font-family: "Courier New", monospace;
+        font-size: 28px;
+        letter-spacing: 3px;
+    }
+
+    .notice {
+        background: #fff8e1;
+        border: 1px solid #ffe08a;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #665000;
+    }
+
+    .success {
+        display: none;
+        background: #e8f7ee;
+        border: 1px solid #9ed8b5;
+        color: #176b38;
+        padding: 13px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+
+    @media(max-width:650px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+
+        .full {
+            grid-column: auto;
+        }
+
+        .route {
+            grid-template-columns: 1fr 50px 1fr;
+        }
+
+        .airport {
+            font-size: 24px;
+        }
+
+        .details {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .booking {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @media print {
+        body {
+            background: white;
+        }
+
+        .form-section,
+        .success,
+        .print-button {
+            display: none !important;
+        }
+
+        .container {
+            margin: 0;
+            padding: 0;
+            max-width: none;
+        }
+
+        .ticket {
+            display: block !important;
+            box-shadow: none;
+            border: 1px solid #999;
+            border-radius: 0;
+        }
+
+        .ticket-header {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- FORM PEMESANAN -->
+    <div class="card form-section">
+
+        <h1>Pemesanan Tiket Penerbangan</h1>
+        <p>Masukkan data penumpang dan penerbangan.</p>
+
+        <div class="grid">
+
+            <div class="full">
+                <label>Nama Lengkap Penumpang</label>
+                <input type="text" id="nama" placeholder="Contoh: MUHAMMAD ZIKRAL">
+            </div>
+
+            <div>
+                <label>Nomor Paspor / Identitas</label>
+                <input type="text" id="identitas" placeholder="Nomor identitas">
+            </div>
+
+            <div>
+                <label>Kewarganegaraan</label>
+                <input type="text" id="kewarganegaraan" value="INDONESIA">
+            </div>
+
+            <div>
+                <label>Maskapai</label>
+                <input type="text" id="maskapai" placeholder="Nama maskapai">
+            </div>
+
+            <div>
+                <label>Nomor Penerbangan</label>
+                <input type="text" id="flight" placeholder="Contoh: XX123">
+            </div>
+
+            <div>
+                <label>Bandara Asal</label>
+                <input type="text" id="asal" placeholder="Contoh: KNO">
+            </div>
+
+            <div>
+                <label>Bandara Tujuan</label>
+                <input type="text" id="tujuan" placeholder="Contoh: CGK">
+            </div>
+
+            <div>
+                <label>Kota Asal</label>
+                <input type="text" id="kotaAsal" placeholder="Contoh: Medan">
+            </div>
+
+            <div>
+                <label>Kota Tujuan</label>
+                <input type="text" id="kotaTujuan" placeholder="Contoh: Jakarta">
+            </div>
+
+            <div>
+                <label>Tanggal Penerbangan</label>
+                <input type="date" id="tanggal">
+            </div>
+
+            <div>
+                <label>Jam Keberangkatan</label>
+                <input type="time" id="jam">
+            </div>
+
+            <div>
+                <label>Nomor Kursi</label>
+                <input type="text" id="kursi" placeholder="Contoh: 12A">
+            </div>
+
+            <div>
+                <label>Harga Tiket</label>
+                <input type="number" id="harga" placeholder="Contoh: 1500000">
+            </div>
+
+        </div>
+
+        <button class="btn-book" onclick="buatTiket()">
+            PESAN TIKET
+        </button>
+
+    </div>
+
+
+    <!-- PESAN BERHASIL -->
+    <div class="success" id="success">
+        ✓ Pemesanan berhasil. E-ticket telah dibuat.
+    </div>
+
+
+    <!-- TIKET -->
+    <div class="ticket" id="ticket">
+
+        <div class="ticket-header">
+
+            <div>
+                <div class="airline" id="outMaskapai">
+                    AIRLINE
+                </div>
+                <div>E-TICKET / ITINERARY</div>
+            </div>
+
+            <div class="ticket-type">
+                ELECTRONIC TICKET<br>
+                PASSENGER COPY
+            </div>
+
+        </div>
+
+
+        <div class="ticket-body">
+
+            <div class="route">
+
+                <div>
+                    <div class="airport" id="outAsal">---</div>
+                    <div class="city" id="outKotaAsal">---</div>
+                </div>
+
+                <div class="line">
+                    <div class="plane">✈</div>
+                </div>
+
+                <div>
+                    <div class="airport" id="outTujuan">---</div>
+                    <div class="city" id="outKotaTujuan">---</div>
+                </div>
+
+            </div>
+
+
+            <div class="details">
+
+                <div>
+                    <div class="detail-label">Flight</div>
+                    <div class="detail-value" id="outFlight">---</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Date</div>
+                    <div class="detail-value" id="outTanggal">---</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Departure</div>
+                    <div class="detail-value" id="outJam">---</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Seat</div>
+                    <div class="detail-value" id="outKursi">---</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Class</div>
+                    <div class="detail-value">ECONOMY</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">CONFIRMED</div>
+                </div>
+
+            </div>
+
+
+            <div class="passenger">
+
+                <h3>Passenger Information</h3>
+
+                <div class="passenger-box">
+
+                    <div class="detail-label">
+                        Passenger Name
+                    </div>
+
+                    <div class="detail-value" id="outNama">
+                        ---
+                    </div>
+
+                    <br>
+
+                    <div class="detail-label">
+                        Passport / ID
+                    </div>
+
+                    <div class="detail-value" id="outIdentitas">
+                        ---
+                    </div>
+
+                    <br>
+
+                    <div class="detail-label">
+                        Nationality
+                    </div>
+
+                    <div class="detail-value" id="outKewarganegaraan">
+                        ---
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="booking">
+
+                <div>
+                    <div class="detail-label">
+                        BOOKING REFERENCE
+                    </div>
+
+                    <div class="pnr" id="outPNR">
+                        ------
+                    </div>
+
+                    <div style="margin-top:8px;font-size:12px;">
+                        E-ticket No: <b id="outTicketNumber">---</b>
+                    </div>
+                </div>
+
+                <div style="text-align:right;">
+                    <div class="barcode" id="barcode">
+                        ||||||||||||||
+                    </div>
+
+                    <div style="font-size:10px;">
+                        BOOKING REFERENCE
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="notice">
+                <b>Important Information</b><br>
+                Harap membawa dokumen identitas yang sesuai dengan data
+                reservasi saat melakukan check-in. Waktu check-in,
+                ketentuan bagasi, dan persyaratan perjalanan mengikuti
+                kebijakan maskapai serta bandara terkait.
+            </div>
+
+            <button class="btn-print print-button" onclick="window.print()">
+                🖨 PRINT / SIMPAN PDF
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function randomCode(length) {
+
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    let result = "";
+
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(
+            Math.floor(Math.random() * chars.length)
+        );
+    }
+
+    return result;
+}
+
+
+function formatTanggal(tanggal) {
+
+    if (!tanggal) return "-";
+
+    const date = new Date(tanggal + "T00:00:00");
+
+    return date.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+}
+
+
+function formatRupiah(angka) {
+
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(angka);
+
+}
+
+
+function buatTiket() {
+
+    const nama = document.getElementById("nama").value.trim();
+    const identitas = document.getElementById("identitas").value.trim();
+    const kewarganegaraan =
+        document.getElementById("kewarganegaraan").value.trim();
+
+    const maskapai =
+        document.getElementById("maskapai").value.trim();
+
+    const flight =
+        document.getElementById("flight").value.trim();
+
+    const asal =
+        document.getElementById("asal").value.trim().toUpperCase();
+
+    const tujuan =
+        document.getElementById("tujuan").value.trim().toUpperCase();
+
+    const kotaAsal =
+        document.getElementById("kotaAsal").value.trim();
+
+    const kotaTujuan =
+        document.getElementById("kotaTujuan").value.trim();
+
+    const tanggal =
+        document.getElementById("tanggal").value;
+
+    const jam =
+        document.getElementById("jam").value;
+
+    const kursi =
+        document.getElementById("kursi").value.trim().toUpperCase();
+
+    const harga =
+        document.getElementById("harga").value;
+
+
+    if (
+        !nama ||
+        !identitas ||
+        !maskapai ||
+        !flight ||
+        !asal ||
+        !tujuan ||
+        !tanggal ||
+        !jam
+    ) {
+
+        alert("Mohon lengkapi data pemesanan.");
+
+        return;
+    }
+
+
+    /*
+       PENTING:
+       Untuk sistem produksi, PNR dan nomor tiket
+       harus diberikan oleh backend / sistem ticketing
+       resmi.
+
+       Kode di bawah hanya menghasilkan ID lokal
+       untuk kebutuhan pengembangan tampilan.
+    */
+
+    const pnr = randomCode(6);
+
+    const ticketNumber =
+        "TEST-" +
+        Date.now();
+
+
+    document.getElementById("outMaskapai").textContent =
+        maskapai.toUpperCase();
+
+    document.getElementById("outAsal").textContent =
+        asal;
+
+    document.getElementById("outTujuan").textContent =
+        tujuan;
+
+    document.getElementById("outKotaAsal").textContent =
+        kotaAsal;
+
+    document.getElementById("outKotaTujuan").textContent =
+        kotaTujuan;
+
+    document.getElementById("outFlight").textContent =
+        flight.toUpperCase();
+
+    document.getElementById("outTanggal").textContent =
+        formatTanggal(tanggal);
+
+    document.getElementById("outJam").textContent =
+        jam;
+
+    document.getElementById("outKursi").textContent =
+        kursi || "-";
+
+    document.getElementById("outNama").textContent =
+        nama.toUpperCase();
+
+    document.getElementById("outIdentitas").textContent =
+        identitas;
+
+    document.getElementById("outKewarganegaraan").textContent =
+        kewarganegaraan.toUpperCase();
+
+    document.getElementById("outPNR").textContent =
+        pnr;
+
+    document.getElementById("outTicketNumber").textContent =
+        ticketNumber;
+
+
+    /*
+       Tampilan barcode sederhana.
+       Untuk produksi gunakan QR/barcode
+       dari backend berdasarkan data reservasi resmi.
+    */
+
+    document.getElementById("barcode").textContent =
+        "|" + pnr.split("").join("|") + "|";
+
+
+    document.getElementById("ticket").style.display =
+        "block";
+
+    document.getElementById("success").style.display =
+        "block";
+
+
+    document.getElementById("ticket").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+</script>
+
+</body>
+</html>
